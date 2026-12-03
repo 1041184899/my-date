@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7c5cff">
+<title>我的数据站</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0e0f14; --card:#171923; --card2:#1e202c; --line:#282b3a;
+  --txt:#e8eaf2; --sub:#9aa0b4; --pri:#7c5cff; --pri2:#a08bff;
+  --ok:#2ecc9b; --warn:#ffb454; --bad:#ff6b81;
+}
+html,body{height:100%}
+body{
+  background:radial-gradient(1100px 600px at 12% -8%,#2a2350 0%,transparent 55%),
+             radial-gradient(900px 500px at 100% 0%,#123048 0%,transparent 50%),
+             var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom);
+}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 16px 96px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(135deg,var(--pri),#4f8bff);box-shadow:0 6px 18px rgba(124,92,255,.35)}
+h1{font-size:19px;font-weight:700;letter-spacing:.3px}
+h2{font-size:15px;font-weight:650}
+small{color:var(--sub);font-size:12px}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--card2);color:var(--sub);
+  padding:7px 12px;border-radius:999px;font-size:13px;cursor:pointer;transition:.18s}
+.pill:hover{color:var(--txt);border-color:#3a3e55}
+.pill.on{background:linear-gradient(135deg,var(--pri),#5b7dff);color:#fff;border-color:transparent}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 12px}
+.stat b{display:block;font-size:21px;font-weight:750;letter-spacing:.4px;
+  background:linear-gradient(135deg,#fff,#b9c2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{color:var(--sub);font-size:12px}
+.tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:180px;position:relative}
+.search input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);
+  border-radius:12px;padding:10px 34px 10px 34px;font-size:14px;outline:none}
+.search input:focus{border-color:var(--pri)}
+.search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5;font-size:13px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--sub);
+  padding:6px 13px;border-radius:999px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--pri);color:#fff;border-color:transparent}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+  cursor:pointer;transition:.16s;position:relative}
+.item:hover{border-color:#3a3e55;background:var(--card2)}
+.item .r1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item .t{font-weight:600;font-size:15px;word-break:break-word}
+.item .v{font-weight:700;color:var(--ok);white-space:nowrap;font-size:15px}
+.item .meta{color:var(--sub);font-size:12px;margin-top:5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{background:rgba(124,92,255,.14);color:var(--pri2);padding:1px 8px;border-radius:999px;font-size:11px}
+.cat-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.empty{text-align:center;color:var(--sub);padding:46px 16px}
+.empty .em{font-size:34px;margin-bottom:10px}
+.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));
+  width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--pri),#4f8bff);color:#fff;font-size:27px;line-height:1;
+  box-shadow:0 10px 26px rgba(124,92,255,.45);z-index:40}
+.fab:active{transform:scale(.94)}
+.mask{position:fixed;inset:0;background:rgba(6,7,12,.62);backdrop-filter:blur(3px);z-index:50;
+  display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#14161f;border:1px solid var(--line);border-bottom:none;
+  border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;
+  padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.grab{width:38px;height:4px;border-radius:9px;background:#33374a;margin:0 auto 14px}
+.fld{margin-bottom:12px}
+.fld label{display:block;color:var(--sub);font-size:12.5px;margin-bottom:5px}
+.fld input,.fld textarea{width:100%;background:#0f1119;border:1px solid var(--line);color:var(--txt);
+  border-radius:11px;padding:11px 12px;font-size:15px;outline:none;font-family:inherit}
+.fld textarea{min-height:70px;resize:vertical}
+.fld input:focus,.fld textarea:focus{border-color:var(--pri)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;border:none;border-radius:12px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;
+  background:linear-gradient(135deg,var(--pri),#5b7dff);color:#fff}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--sub);margin-top:8px}
+.btn.danger{background:rgba(255,107,129,.14);color:var(--bad);border:1px solid rgba(255,107,129,.3)}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth .box{width:100%;max-width:380px}
+.auth h2{font-size:20px;margin-bottom:6px}
+.auth p{color:var(--sub);font-size:13px;margin-bottom:16px}
+.tabs{display:flex;background:#0f1119;border:1px solid var(--line);border-radius:11px;padding:3px;margin-bottom:14px}
+.tabs div{flex:1;text-align:center;padding:8px;border-radius:9px;font-size:14px;color:var(--sub);cursor:pointer}
+.tabs div.on{background:var(--card2);color:var(--txt)}
+.msg{color:var(--bad);font-size:13px;min-height:18px;margin-bottom:6px}
+.hint{color:var(--sub);font-size:12px;text-align:center;margin-top:14px;line-height:1.7}
+.users{display:grid;gap:8px}
+.urow{display:flex;justify-content:space-between;background:#0f1119;border:1px solid var(--line);
+  border-radius:11px;padding:10px 12px;font-size:13px}
+.back{color:var(--pri2);font-size:13px;cursor:pointer;margin-bottom:12px;display:inline-block}
+.bar{margin-bottom:10px}
+.bar .l{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.bar .l i{color:var(--sub);font-style:normal}
+.track{height:7px;background:#0f1119;border-radius:9px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:9px}
+.sec-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%) translateY(14px);
+  background:#252839;border:1px solid #363a52;color:#fff;padding:9px 18px;border-radius:999px;
+  font-size:13.5px;opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button class="fab" id="fab" style="display:none">＋</button>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,root){return (root||document).querySelector(s)};
+var state={user:null,items:[],cat:'全部',q:'',scope:'me',summary:null,editing:null,cats:[]};
+var ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ESC[c]})}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200)}
+function api(p,opt){
+  return fetch(p,opt||{}).then(function(r){
+    return r.json().catch(function(){return {error:'返回格式错误'}}).then(function(j){
+      if(!r.ok) throw new Error(j.error||('请求失败 '+r.status));
+      return j;
+    });
+  });
+}
+function post(p,b){return api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})})}
+function fmt(v){
+  if(v==null||v==='')return '';
+  var n=Number(v);
+  if(!isFinite(n))return h(v);
+  return (Math.round(n*100)/100).toLocaleString('zh-CN');
+}
+function catColor(c){
+  var s=0;for(var i=0;i<c.length;i++)s=(s*31+c.charCodeAt(i))%360;
+  return 'hsl('+s+',62%,62%)';
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+
+/* ---------- 登录 / 注册 ---------- */
+function renderAuth(mode){
+  var isLogin=mode!=='reg';
+  $('#fab').style.display='none';
+  $('#app').innerHTML=
+  '<div class="auth"><div class="box card">'+
+    '<div class="logo" style="margin-bottom:12px">📊</div>'+
+    '<h2>'+(isLogin?'登录后继续':'创建你的数据站')+'</h2>'+
+    '<p>数据只属于你自己，每个人的记录互相看不见</p>'+
+    '<div class="tabs"><div class="'+(isLogin?'on':'')+'" data-m="login">登录</div><div class="'+(isLogin?'':'on')+'" data-m="reg">注册</div></div>'+
+    '<div class="msg" id="aMsg"></div>'+
+    '<div class="fld"><label>邮箱</label><input id="aEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>'+
+    '<div class="fld"><label>密码</label><input id="aPass" type="password" autocomplete="'+(isLogin?'current-password':'new-password')+'" placeholder="至少 6 位"></div>'+
+    (isLogin?'':'<div class="fld"><label>昵称（选填）</label><input id="aName" placeholder="怎么称呼你"></div>')+
+    '<button class="btn" id="aGo">'+(isLogin?'登录':'注册并进入')+'</button>'+
+  '</div></div>';
+  function submit(){
+    var e=$('#aEmail').value.trim(),p=$('#aPass').value;
+    if(!e||!p){$('#aMsg').textContent='邮箱和密码都要填';return}
+    $('#aMsg').textContent='';
+    var btn=$('#aGo');btn.disabled=true;btn.style.opacity=.6;
+    post(isLogin?'/api/login':'/api/register',{email:e,password:p,name:($('#aName')||{}).value||''})
+      .then(function(){return api('/api/health')})
+      .then(function(j){
+        state.user={email:j.email,name:j.name||j.email,admin:!!j.admin};
+        boot();
+      })
+      .catch(function(e2){$('#aMsg').textContent=e2.message;btn.disabled=false;btn.style.opacity=1});
+  }
+  $('#aGo').onclick=submit;
+  $('#app').querySelectorAll('.tabs div').forEach(function(d){
+    d.onclick=function(){renderAuth(d.dataset.m)};
+  });
+  $('#aPass').addEventListener('keydown',function(e){if(e.key==='Enter')submit()});
+}
+
+/* ---------- 主界面 ---------- */
+function render(){
+  var u=state.user, s=state.summary||{total:0,cats:[],sum:0,thisMonth:0};
+  var cats=s.cats||[];
+  var html='<div class="wrap">'+
+  '<div class="top">'+
+    '<div class="brand"><div class="logo">📊</div><div><h1>我的数据站</h1>'+
+    '<small>'+h(u.name||u.email)+(u.admin?' · 管理员':'')+'</small></div></div>'+
+    '<div class="who">'+
+      (u.admin?'<button class="pill'+(state.scope==='all'?' on':'')+'" id="scopeBtn">'+(state.scope==='all'?'全部成员':'仅自己')+'</button>':'')+
+      '<button class="pill" id="csvBtn">导出</button>'+
+      (u.admin?'<button class="pill" id="usrBtn">成员</button>':'')+
+      '<button class="pill" id="outBtn">退出</button>'+
+    '</div>'+
+  '</div>'+
+  '<div class="stats">'+
+    '<div class="stat"><b>'+fmt(s.total)+'</b><span>条数据</span></div>'+
+    '<div class="stat"><b>'+fmt(cats.length)+'</b><span>个分类</span></div>'+
+    '<div class="stat"><b>'+fmt(s.sum)+'</b><span>数值合计</span></div>'+
+    '<div class="stat"><b>'+fmt(s.thisMonth)+'</b><span>本月新增</span></div>'+
+  '</div>';
+
+  if(cats.length){
+    var max=cats[0]?cats[0].c:1;
+    html+='<div class="card" style="margin-bottom:14px"><div class="sec-t"><h2>分类分布</h2><em>共 '+cats.length+' 类</em></div>';
+    cats.slice(0,8).forEach(function(c){
+      html+='<div class="bar"><div class="l"><span>'+h(c.category)+'</span><i>'+c.c+' 条</i></div>'+
+      '<div class="track"><i style="width:'+Math.max(4,Math.round(c.c/max*100))+'%;background:'+catColor(c.category)+'"></i></div></div>';
+    });
+    html+='</div>';
+  }
+
+  html+='<div class="tools">'+
+    '<div class="search"><span class="ic">🔍</span><input id="q" placeholder="搜标题、备注、标签" value="'+esc(state.q)+'"></div>'+
+    '</div>'+
+    '<div class="chips"><div class="chip'+(state.cat==='全部'?' on':'')+'" data-c="全部">全部</div>';
+  state.cats.forEach(function(c){
+    html+='<div class="chip'+(state.cat===c?' on':'')+'" data-c="'+esc(c)+'">'+h(c)+'</div>';
+  });
+  html+='</div>';
+
+  if(!state.items.length){
+    html+='<div class="card empty"><div class="em">🗂</div>'+
+      (state.q||state.cat!=='全部'?'没找到符合条件的数据':'还没有数据，点右下角 ＋ 记第一条')+'</div>';
+  }else{
+    html+='<div class="list">';
+    state.items.forEach(function(it){
+      var tags=(it.tags||[]).slice(0,3);
+      html+='<div class="item" data-id="'+it.id+'">'+
+        '<div class="r1"><div class="t">'+h(it.title)+'</div>'+
+        (it.value!=null?'<div class="v">'+fmt(it.value)+' '+h(it.unit||'')+'</div>':'')+'</div>'+
+        '<div class="meta"><span><span class="cat-dot" style="background:'+catColor(it.category)+'"></span>'+h(it.category)+'</span>'+
+        '<span>'+h(it.occurred_on)+'</span>'+
+        (state.scope==='all'&&it.owner_name?'<span>· '+h(it.owner_name)+'</span>':'')+
+        tags.map(function(t){return '<span class="tag">'+h(t)+'</span>'}).join('')+
+        '</div></div>';
+    });
+    html+='</div>';
+  }
+  html+='</div>';
+  $('#app').innerHTML=html;
+  $('#fab').style.display='block';
+
+  var qt;
+  $('#q').oninput=function(e){
+    clearTimeout(qt);
+    var v=e.target.value;
+    qt=setTimeout(function(){state.q=v;load()},260);
+  };
+  $('#app').querySelectorAll('.chip').forEach(function(d){
+    d.onclick=function(){state.cat=d.dataset.c;load()};
+  });
+  $('#app').querySelectorAll('.item').forEach(function(d){
+    d.onclick=function(){openSheet(state.items.filter(function(x){return x.id===Number(d.dataset.id)})[0])};
+  });
+  if($('#scopeBtn'))$('#scopeBtn').onclick=function(){
+    state.scope=state.scope==='all'?'me':'all';state.cat='全部';load();
+  };
+  if($('#usrBtn'))$('#usrBtn').onclick=usersView;
+  $('#csvBtn').onclick=function(){window.location='/api/export'};
+  $('#outBtn').onclick=function(){post('/api/logout').then(function(){state.user=null;renderAuth('login')})};
+}
+
+function load(){
+  var qs='?';
+  if(state.cat&&state.cat!=='全部')qs+='category='+encodeURIComponent(state.cat)+'&';
+  if(state.q)qs+='q='+encodeURIComponent(state.q)+'&';
+  if(state.scope==='all')qs+='scope=all&';
+  return Promise.all([
+    api('/api/items'+qs),
+    api('/api/summary'+(state.scope==='all'?'?scope=all':''))
+  ]).then(function(a){
+    state.items=a[0].items||[];
+    state.summary=a[1];
+    var seen={},out=[];
+    (a[1].cats||[]).forEach(function(c){out.push(c.category)});
+    state.items.forEach(function(it){if(!seen[it.category]){seen[it.category]=1;out.push(it.category)}});
+    state.cats=out.filter(function(c){return c!=='全部'});
+    render();
+  }).catch(function(e){toast(e.message)});
+}
+
+/* ---------- 成员（管理员） ---------- */
+function usersView(){
+  $('#fab').style.display='none';
+  $('#app').innerHTML='<div class="wrap"><span class="back" id="bk">← 返回</span>'+
+    '<div class="card"><div class="sec-t"><h2>成员</h2><em>数据条数</em></div><div class="users" id="ul">加载中…</div></div></div>';
+  $('#bk').onclick=function(){render();load()};
+  api('/api/users').then(function(j){
+    var box=$('#ul');
+    if(!(j.users||[]).length){box.innerHTML='<div class="empty">还没有成员</div>';return}
+    box.innerHTML=j.users.map(function(u){
+      return '<div class="urow"><span>'+h(u.name||u.email)+(u.is_admin?' <span class="tag">管理员</span>':'')+
+        '</span><b>'+u.c+' 条</b></div>';
+    }).join('');
+  }).catch(function(e){$('#ul').innerHTML='<div class="empty">'+h(e.message)+'</div>'});
+}
+
+/* ---------- 新增 / 编辑 ---------- */
+function openSheet(it){
+  var e=it||{};
+  state.editing=e.id||null;
+  var m=document.createElement('div');
+  m.className='mask';
+  m.innerHTML='<div class="sheet"><div class="grab"></div>'+
+    '<h2 style="margin-bottom:14px">'+(e.id?'编辑这条数据':'记一条数据')+'</h2>'+
+    '<div class="fld"><label>分类</label><input id="fCat" list="catList" placeholder="开销 / 作品 / 跑步…" value="'+esc(e.category||'')+'">'+
+    '<datalist id="catList">'+state.cats.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist></div>'+
+    '<div class="fld"><label>标题</label><input id="fTitle" placeholder="这条数据叫什么" value="'+esc(e.title||'')+'"></div>'+
+    '<div class="row2"><div class="fld"><label>数值（选填）</label><input id="fVal" type="number" inputmode="decimal" placeholder="0" value="'+(e.value==null?'':esc(e.value))+'"></div>'+
+    '<div class="fld"><label>单位（选填）</label><input id="fUnit" placeholder="元 / 公里 / 个" value="'+esc(e.unit||'')+'"></div></div>'+
+    '<div class="fld"><label>日期</label><input id="fDate" type="date" value="'+esc(e.occurred_on||'')+'"></div>'+
+    '<div class="fld"><label>标签（用空格或逗号隔开）</label><input id="fTags" placeholder="交通 月结" value="'+esc((e.tags||[]).join(' '))+'"></div>'+
+    '<div class="fld"><label>备注</label><textarea id="fNote" placeholder="想记点什么都可以">'+esc(e.note||'')+'</textarea></div>'+
+    (e.id?'<button class="btn danger" id="fDel">删除这条</button>':'')+
+    '<button class="btn" id="fSave" style="margin-top:10px">保存</button>'+
+    '<button class="btn ghost" id="fCancel">取消</button></div>';
+  document.body.appendChild(m);
+  function close(){m.remove()}
+  m.onclick=function(ev){if(ev.target===m)close()};
+  $('#fCancel',m).onclick=close;
+  if($('#fDel',m))$('#fDel',m).onclick=function(){
+    if(!confirm('确定删掉这条数据？'))return;
+    api('/api/items/'+e.id,{method:'DELETE'}).then(function(){close();toast('已删除');load()})
+      .catch(function(x){toast(x.message)});
+  };
+  $('#fSave',m).onclick=function(){
+    var b={
+      category:($('#fCat',m).value||'').trim()||'其他',
+      title:($('#fTitle',m).value||'').trim(),
+      value:$('#fVal',m).value,
+      unit:($('#fUnit',m).value||'').trim(),
+      occurred_on:$('#fDate',m).value,
+      tags:($('#fTags',m).value||'').split(/[\s,，、#]+/).filter(Boolean).slice(0,20),
+      note:($('#fNote',m).value||'').trim()
+    };
+    if(!b.title){toast('标题不能为空');return}
+    var p=state.editing?api('/api/items/'+state.editing,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})
+                       :post('/api/items',b);
+    p.then(function(){close();toast('已保存');load()}).catch(function(x){toast(x.message)});
+  };
+  setTimeout(function(){$('#fTitle',m).focus()},60);
+}
+/* 让上面的 $ 支持在弹层内查找 */
+var $_orig=$;
+$=function(s,root){return (root||document).querySelector(s)};
+
+/* ---------- 启动 ---------- */
+function boot(){
+  if(state.user&&state.user.admin===undefined){
+    api('/api/health').then(function(j){state.user.admin=!!j.admin;render();load()});
+    return;
+  }
+  render();load();
+}
+$('#fab').onclick=function(){openSheet(null)};
+api('/api/health').then(function(j){
+  if(j.auth){state.user={email:j.email,name:j.name||j.email,admin:!!j.admin};boot()}
+  else renderAuth('login');
+}).catch(function(){
+  $('#app').innerHTML='<div class="auth"><div class="box card"><h2>连不上服务器</h2>'+
+    '<p>请检查网络后刷新页面。</p></div></div>';
+});
+})();
+</script>
+</body>
+</html>
